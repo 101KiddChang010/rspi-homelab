@@ -13,3 +13,27 @@ services:
     cap_add:
       - NET_ADMIN
     restart: unless-stopped
+
+  wireguard:
+    container_name: wireguard
+    image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135
+    environment:
+      TZ: ${WIREGUARD_TIME_ZONE}
+      PUID: ${WIREGUARD_PUID}
+      PGID: ${WIREGUARD_PGID}
+      SERVERURL: ${WIREGUARD_SERVER_URL}
+      SERVERPORT: ${WIREGUARD_SERVER_PORT}
+      PEERS: ${WIREGUARD_PEERS}
+      PEERDNS: ${WIREGUARD_PEER_DNS}
+      INTERNAL_SUBNET: ${WIREGUARD_INTERNAL_SUBNET}
+      ALLOWEDIPS: ${WIREGUARD_ALLOWED_IPS}
+      # Client QR codes contain private keys, so keep them out of the container logs
+      LOG_CONFS: "false"
+    volumes:
+      - './services/wireguard/config:/config'
+    ports:
+      # The container always listens on 51820; only the host port is configurable
+      - '${WIREGUARD_SERVER_PORT}:51820/udp'
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
