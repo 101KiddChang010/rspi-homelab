@@ -21,6 +21,9 @@ Get the login link from the logs, then open it on any device:
 docker compose logs tailscale
 ```
 
+Use the newest link in the logs. The container waits 24 hours for you to sign in, then restarts with a new link.
+If the page doesn't load, try another network, because some block Tailscale.
+
 The login is saved in `services/tailscale/state`, which git ignores because it contains this machine's private key.
 
 ### 3. Keep the Pi signed in

@@ -23,6 +23,8 @@ services:
       TS_STATE_DIR: /var/lib/tailscale
       # Keep the existing login across restarts instead of logging in every time
       TS_AUTH_ONCE: "true"
+      # Wait this long for sign-in. The default of 60s restarts the container and replaces the login link
+      TS_BOOT_TIMEOUT: 24h
       # Use the kernel's network stack, so that Pi-hole is reachable on the Tailscale IP
       TS_USERSPACE: "false"
       # This machine runs the DNS server, so it must not take its DNS from Tailscale
