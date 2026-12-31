@@ -6,5 +6,5 @@
 services/pihole/etc-pihole/*
 services/pihole/etc-dnsmasq.d/*
 
-# Ignores all wireguard data, which includes private keys
-services/wireguard/config/*
+# Ignores all tailscale data, which includes this machine's private key
+services/tailscale/state/*

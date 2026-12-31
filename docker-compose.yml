@@ -14,26 +14,24 @@ services:
       - NET_ADMIN
     restart: unless-stopped
 
-  wireguard:
-    container_name: wireguard
-    image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135
+  tailscale:
+    container_name: tailscale
+    image: tailscale/tailscale:v1.106.6
+    network_mode: "host"
     environment:
-      TZ: ${WIREGUARD_TIME_ZONE}
-      PUID: ${WIREGUARD_PUID}
-      PGID: ${WIREGUARD_PGID}
-      SERVERURL: ${WIREGUARD_SERVER_URL}
-      SERVERPORT: ${WIREGUARD_SERVER_PORT}
-      PEERS: ${WIREGUARD_PEERS}
-      PEERDNS: ${WIREGUARD_PEER_DNS}
-      INTERNAL_SUBNET: ${WIREGUARD_INTERNAL_SUBNET}
-      ALLOWEDIPS: ${WIREGUARD_ALLOWED_IPS}
-      # Client QR codes contain private keys, so keep them out of the container logs
-      LOG_CONFS: "false"
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME}
+      TS_STATE_DIR: /var/lib/tailscale
+      # Keep the existing login across restarts instead of logging in every time
+      TS_AUTH_ONCE: "true"
+      # Use the kernel's network stack, so that Pi-hole is reachable on the Tailscale IP
+      TS_USERSPACE: "false"
+      # This machine runs the DNS server, so it must not take its DNS from Tailscale
+      TS_ACCEPT_DNS: "false"
     volumes:
-      - './services/wireguard/config:/config'
-    ports:
-      # The container always listens on 51820; only the host port is configurable
-      - '${WIREGUARD_SERVER_PORT}:51820/udp'
+      - './services/tailscale/state:/var/lib/tailscale'
+    devices:
+      - '/dev/net/tun:/dev/net/tun'
     cap_add:
       - NET_ADMIN
+      - NET_RAW
     restart: unless-stopped
