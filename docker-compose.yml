@@ -13,3 +13,29 @@ services:
     cap_add:
       - NET_ADMIN
     restart: unless-stopped
+
+  tailscale:
+    container_name: tailscale
+    image: tailscale/tailscale:v1.106.6
+    network_mode: "host"
+    environment:
+      TS_HOSTNAME: ${TAILSCALE_HOSTNAME}
+      TS_STATE_DIR: /var/lib/tailscale
+      # Keep the existing login across restarts instead of logging in every time
+      TS_AUTH_ONCE: "true"
+      # Wait this long for sign-in. The default of 60s restarts the container and replaces the login link
+      TS_BOOT_TIMEOUT: 24h
+      # Use the kernel's network stack, so that Pi-hole is reachable on the Tailscale IP
+      TS_USERSPACE: "false"
+      # Raspberry Pi OS (Debian 13) has no legacy iptables, which the image would otherwise use
+      TS_DEBUG_FIREWALL_MODE: nftables
+      # This machine runs the DNS server, so it must not take its DNS from Tailscale
+      TS_ACCEPT_DNS: "false"
+    volumes:
+      - './services/tailscale/state:/var/lib/tailscale'
+    devices:
+      - '/dev/net/tun:/dev/net/tun'
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped

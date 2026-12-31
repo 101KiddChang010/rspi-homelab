@@ -5,3 +5,6 @@
 # Ignores all pihole data
 services/pihole/etc-pihole/*
 services/pihole/etc-dnsmasq.d/*
+
+# Ignores all tailscale data, which includes this machine's private key
+services/tailscale/state/*
