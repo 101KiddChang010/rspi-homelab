@@ -27,6 +27,8 @@ services:
       TS_BOOT_TIMEOUT: 24h
       # Use the kernel's network stack, so that Pi-hole is reachable on the Tailscale IP
       TS_USERSPACE: "false"
+      # Raspberry Pi OS (Debian 13) has no legacy iptables, which the image would otherwise use
+      TS_DEBUG_FIREWALL_MODE: nftables
       # This machine runs the DNS server, so it must not take its DNS from Tailscale
       TS_ACCEPT_DNS: "false"
     volumes:
